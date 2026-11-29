@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Ujian Biologi Kelas 10</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#687386;--line:#e1e6ef;--accent:#2457d6;--accent2:#eaf0ff;--good:#16834a;--bad:#c23b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:#172b55;color:white;padding:22px 16px}header .wrap,main{max-width:900px;margin:auto}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#dbe5ff;font-size:14px}
+main{padding:18px 14px 40px}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{background:white;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 230px;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #1d31500a}
+.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-bottom:14px}
+#timer{font-weight:800;color:#172b55;font-variant-numeric:tabular-nums}
+h2{font-size:18px;margin:0 0 16px}.option{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:9px 0;cursor:pointer}
+.option:hover{border-color:#9bb3f5;background:#f9faff}.option input{margin-top:4px;accent-color:var(--accent)}
+.actions{display:flex;justify-content:space-between;gap:8px;margin-top:20px}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:white}
+button.secondary{background:#edf1f8;color:#26334c}button:disabled{opacity:.45;cursor:not-allowed}
+.side h3{font-size:15px;margin:0 0 12px}.gridnums{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.num{padding:8px 0;background:#f0f3f8;color:#3a465c;border:1px solid var(--line);border-radius:8px}
+.num.active{background:var(--accent);color:white}.num.done{border-color:#7dbb94;background:#eaf7ef;color:#17663b}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+.hidden{display:none!important}.result{margin-top:14px}.keyrow{padding:10px;border-bottom:1px solid var(--line);font-size:14px}
+.score{font-size:30px;font-weight:800;color:var(--accent)}
+footer{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.side{order:-1}.gridnums{grid-template-columns:repeat(10,1fr)}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Simulasi Ujian Biologi Kelas 10</h1><p>25 soal • 20 pilihan ganda • 5 esai • Waktu 60 menit</p></div></header>
+<main>
+<div class="meta"><span class="pill">Nama: <input id="student" placeholder="Tulis nama" style="border:0;outline:0;width:125px"></span><span class="pill">Pilihan ganda: 20 soal</span><span class="pill">Esai: 5 soal</span><span class="pill">Waktu: <b id="timer">60:00</b></span></div>
+<div id="quiz" class="layout">
+<section class="card">
+<div class="topline"><span id="kind">Pilihan Ganda</span><b id="progress">Soal 1 dari 25</b></div>
+<h2 id="question"></h2>
+<div id="choices"></div>
+<div id="essaybox" class="hidden"><textarea id="essayanswer" placeholder="Tulis jawabanmu di sini..."></textarea><p class="note">Jawaban esai akan tersimpan di halaman hasil untuk diperiksa secara manual.</p></div>
+<div class="actions"><button class="secondary" id="prev">Sebelumnya</button><button id="next">Berikutnya</button></div>
+</section>
+<aside class="card side"><h3>Nomor soal</h3><div class="gridnums" id="numbers"></div><p class="note">Hijau = sudah dijawab. Biru = soal yang sedang dibuka.</p><button id="finish" style="width:100%;margin-top:12px">Selesai & kumpulkan</button></aside>
+</div>
+<section id="results" class="card hidden">
+<h2>Hasil simulasi</h2><div class="score" id="score"></div><p id="resulttext"></p>
+<p class="note">Skor ini hanya menghitung 20 pilihan ganda (masing-masing 5 poin). Jawaban esai perlu diperiksa secara manual.</p>
+<h3>Kunci jawaban dan pembahasan</h3><div id="review"></div>
+<h3>Jawaban esai kamu</h3><div id="essayreview"></div>
+<div class="actions"><button onclick="location.reload()">Ulangi ujian</button></div>
+</section>
+<footer>Latihan mandiri berdasarkan kisi-kisi Biologi yang kamu kirim. Bukan ujian resmi sekolah.</footer>
+</main>
+<script>
+const DATA = {"questions": [["Tujuan utama klasifikasi makhluk hidup adalah ...", ["Memperbanyak jumlah organisme di alam", "Mempermudah mempelajari dan mengenali keanekaragaman makhluk hidup", "Mengubah sifat keturunan organisme", "Menentukan umur setiap organisme", "Menghilangkan perbedaan antarorganisme"], 1, "Klasifikasi memudahkan pengenalan, pembelajaran, dan penentuan hubungan kekerabatan organisme."], ["Urutan tahapan klasifikasi yang paling tepat adalah ...", ["Pengamatan, pengelompokan, identifikasi, dan pemberian nama", "Pemberian nama, pengamatan, perkawinan, dan pengelompokan", "Identifikasi, reproduksi, pengamatan, dan adaptasi", "Pengelompokan, fotosintesis, identifikasi, dan pemberian nama", "Pengamatan, reproduksi, mutasi, dan pemberian nama"], 0, "Organisme diamati cirinya, dikelompokkan, diidentifikasi, lalu diberi nama."], ["Penulisan nama ilmiah yang benar adalah ...", ["oryza Sativa", "Oryza Sativa", "ORYZA sativa", "*Oryza sativa*", "*oryza sativa*"], 3, "Genus diawali huruf kapital, epitet spesifik huruf kecil, dan keduanya dicetak miring."], ["Urutan takson dari tingkat tertinggi ke terendah adalah ...", ["Spesies–genus–famili–ordo–kelas–filum–kingdom", "Kingdom–filum–kelas–ordo–famili–genus–spesies", "Kingdom–kelas–filum–famili–ordo–genus–spesies", "Filum–kingdom–kelas–ordo–genus–famili–spesies", "Kingdom–ordo–filum–kelas–famili–spesies–genus"], 1, "Urutannya adalah Kingdom, Filum/Divisio, Kelas, Ordo, Famili, Genus, Spesies."], ["Mangga harum manis, manalagi, dan golek menunjukkan keanekaragaman tingkat ...", ["Ekosistem", "Komunitas", "Gen", "Spesies", "Bioma"], 2, "Ketiganya merupakan variasi dalam satu spesies mangga, sehingga termasuk tingkat gen."], ["Perbedaan hutan hujan tropis, savana, dan ekosistem mangrove merupakan keanekaragaman tingkat ...", ["Gen", "Spesies", "Individu", "Ekosistem", "Populasi"], 3, "Ketiganya merupakan tipe ekosistem yang memiliki kondisi lingkungan dan organisme berbeda."], ["Hewan yang termasuk fauna peralihan Indonesia adalah ...", ["Harimau Sumatra", "Orangutan", "Komodo", "Kanguru pohon", "Badak Jawa"], 2, "Komodo merupakan fauna khas wilayah peralihan (Wallacea)."], ["Pelestarian badak di taman nasional termasuk pelestarian ...", ["Ex situ", "In situ", "Domestikasi", "Transmigrasi", "Reboisasi"], 1, "In situ berarti melestarikan organisme di habitat aslinya."], ["Salah satu ciri utama virus adalah ...", ["Memiliki inti sel sejati", "Memiliki sitoplasma dan ribosom", "Tersusun atas banyak sel", "Bersifat aseluler dan hanya bereplikasi dalam sel inang", "Selalu memiliki DNA dan RNA sekaligus"], 3, "Virus bersifat aseluler dan membutuhkan sel inang untuk memperbanyak diri."], ["Materi genetik virus dapat berupa ...", ["DNA saja atau RNA saja", "DNA dan RNA selalu bersamaan", "Protein saja", "Lemak dan karbohidrat", "Selulosa atau kitin"], 0, "Virus memiliki salah satu jenis asam nukleat, yaitu DNA atau RNA."], ["Pada siklus litik, tahap ketika bagian-bagian virus disusun menjadi virus baru disebut ...", ["Adsorpsi", "Penetrasi", "Sintesis", "Perakitan", "Integrasi"], 3, "Pada tahap perakitan, komponen virus disusun menjadi partikel virus baru."], ["Peristiwa yang menjadi ciri siklus lisogenetik adalah ...", ["Sel inang langsung pecah setelah virus menempel", "DNA virus bergabung dengan DNA sel inang", "Virus tidak memiliki materi genetik", "Virus membentuk spora", "Sel inang berubah menjadi kapsid"], 1, "Materi genetik virus berintegrasi dengan DNA inang dan dapat ikut digandakan."], ["Virus yang menyebabkan penyakit mosaik pada tembakau adalah ...", ["Virus dengue", "Influenza virus", "Tobacco mosaic virus", "Rabies virus", "Hepatitis B virus"], 2, "Tobacco mosaic virus (TMV) menyebabkan pola mosaik pada daun tembakau."], ["Bagian bakteriofag yang membantu melekat pada permukaan bakteri adalah ...", ["Serabut ekor", "DNA", "Kapsid", "Leher", "Sitoplasma"], 0, "Serabut ekor membantu bakteriofag mengenali dan melekat pada bakteri."], ["Bagian sel bakteri yang menjadi tempat utama materi genetik DNA berada adalah ...", ["Nukleoid", "Kapsid", "Kloroplas", "Mitokondria", "Badan Golgi"], 0, "Bakteri tidak memiliki membran inti; DNA utamanya berada di daerah nukleoid."], ["Bakteri yang dimanfaatkan dalam pembuatan nata de coco adalah ...", ["Rhizobium sp.", "Acetobacter xylinum", "Nitrobacter sp.", "Streptomyces griseus", "Escherichia coli"], 1, "Acetobacter xylinum dimanfaatkan untuk menghasilkan selulosa bakteri pada nata de coco."], ["Bakteri berbentuk bulat disebut ...", ["Basil", "Spiril", "Kokus", "Vibrio", "Filamen"], 2, "Kokus adalah bakteri berbentuk bulat; basil berbentuk batang dan spiral berbentuk berpilin."], ["Bakteri yang membantu mengikat nitrogen pada akar tanaman kacang-kacangan adalah ...", ["Rhizobium sp.", "Acetobacter aceti", "Lactococcus lactis", "Vibrio cholerae", "Streptococcus thermophilus"], 0, "Rhizobium bersimbiosis pada bintil akar tanaman kacang-kacangan dan mengikat nitrogen."], ["Pembelahan biner pada bakteri menghasilkan ...", ["Empat sel anak yang berbeda", "Dua sel anak", "Spora dan gamet", "Satu virus baru", "Sel telur dan sperma"], 1, "Satu sel bakteri membelah menjadi dua sel anak."], ["Perpindahan materi genetik bakteri dengan bantuan bakteriofag disebut ...", ["Konjugasi", "Transformasi", "Transduksi", "Pembelahan biner", "Fermentasi"], 2, "Transduksi adalah pemindahan DNA bakteri dengan perantara bakteriofag."]], "essays": ["Jelaskan tiga tujuan klasifikasi makhluk hidup dan urutkan tingkatan takson dari yang tertinggi sampai terendah.", "Jelaskan perbedaan keanekaragaman hayati tingkat gen, spesies, dan ekosistem. Berikan masing-masing satu contoh.", "Bandingkan siklus litik dan lisogenetik berdasarkan proses yang terjadi serta dampaknya terhadap sel inang.", "Sebutkan enam bagian bakteriofag beserta fungsi masing-masing.", "Jelaskan pembelahan biner pada bakteri dan bedakan konjugasi, transformasi, serta transduksi."]};
+let answers=Array(20).fill(null), essayAnswers=Array(5).fill(""), current=0, remaining=3600, ended=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const isEssay=current>=20, idx=isEssay?current-20:current;
+ $("kind").textContent=isEssay?"Esai":"Pilihan Ganda";
+ $("progress").textContent=`Soal ${current+1} dari 25`;
+ $("question").textContent=isEssay?DATA.essays[idx]:DATA.questions[idx][0];
+ $("choices").classList.toggle("hidden",isEssay);$("essaybox").classList.toggle("hidden",!isEssay);
+ if(isEssay){$("essayanswer").value=essayAnswers[idx];$("essayanswer").oninput=e=>essayAnswers[idx]=e.target.value;}
+ else {$("choices").innerHTML="";DATA.questions[idx][1].forEach((v,i)=>{let lab=document.createElement("label");lab.className="option";let inp=document.createElement("input");inp.type="radio";inp.name="choice";inp.checked=answers[idx]===i;inp.onchange=()=>{answers[idx]=i;renderNumbers()};let span=document.createElement("span");span.textContent=String.fromCharCode(65+i)+". "+v;lab.append(inp,span);$("choices").append(lab)})}
+ $("prev").disabled=current===0;$("next").textContent=current===24?"Lihat soal pertama":"Berikutnya";
+ renderNumbers();
+}
+function renderNumbers(){
+ $("numbers").innerHTML="";
+ for(let i=0;i<25;i++){let b=document.createElement("button");b.className="num"+(i===current?" active":"")+((i<20?answers[i]!==null:essayAnswers[i-20].trim()!=="")?" done":"");b.textContent=i+1;b.onclick=()=>{current=i;render()};$("numbers").append(b)}
+}
+$("prev").onclick=()=>{if(current>0){current--;render()}};
+$("next").onclick=()=>{current=current===24?0:current+1;render()};
+$("finish").onclick=()=>{let blank=answers.filter(x=>x===null).length, blankE=essayAnswers.filter(x=>!x.trim()).length;let msg=`Masih ada ${blank} pilihan ganda dan ${blankE} esai yang kosong. Tetap kumpulkan?`;if((blank||blankE)&&!confirm(msg))return;finishExam()};
+function finishExam(){
+ if(ended)return;ended=true;clearInterval(clock);
+ let correct=0;DATA.questions.forEach((q,i)=>{if(answers[i]===q[2])correct++});
+ $("quiz").classList.add("hidden");$("results").classList.remove("hidden");
+ $("score").textContent=`${correct*5}/100`;
+ $("resulttext").textContent=`Nama: ${$("student").value||"Tidak diisi"} • Benar ${correct} dari 20 soal pilihan ganda.`;
+ $("review").innerHTML="";
+ DATA.questions.forEach((q,i)=>{let d=document.createElement("div");d.className="keyrow";let chosen=answers[i]===null?"Tidak dijawab":String.fromCharCode(65+answers[i]);d.innerHTML=`<b>${i+1}. Kunci: ${String.fromCharCode(65+q[2])} | Jawabanmu: ${chosen}</b><br>${q[3]}`;$("review").append(d)});
+ $("essayreview").innerHTML="";
+ DATA.essays.forEach((q,i)=>{let d=document.createElement("div");d.className="keyrow";let a=document.createElement("p");a.textContent=essayAnswers[i]||"Belum dijawab";d.innerHTML=`<b>Esai ${i+1}: ${q}</b>`;d.append(a);$("essayreview").append(d)});
+ window.scrollTo(0,0);
+}
+function tick(){if(ended)return;remaining--;let m=Math.floor(remaining/60),s=remaining%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(remaining<=0){alert("Waktu habis. Jawaban dikumpulkan otomatis.");finishExam()}}
+const clock=setInterval(tick,1000);render();
+</script>
+</body></html>
